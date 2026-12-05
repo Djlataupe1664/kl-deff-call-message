@@ -120,28 +120,37 @@ def progress_text(kind, call):
 
     total = sum(contributions.values())
 
-    if requested > 0:
-        percentage = round(total / requested * 100)
-        progress = f"{percentage}%"
-    else:
-        progress = "No target set"
+    percentage = round(total / requested * 100) if requested > 0 else 0
+    percentage_display = min(percentage, 100)
+
+    # Progress bar made with Discord-compatible characters
+    filled = round(percentage_display / 10)
+    empty = 10 - filled
+    bar = "🟩" * filled + "⬜" * empty
 
     if kind == "crops":
-        unit = "/h"
+        unit = " per hour"
+    elif kind == "spy":
+        unit = " spies"
     else:
-        unit = ""
+        unit = " troops"
 
     lines = [
-        f"**Total: {format_number(total)}{unit} / "
-        f"{format_number(requested)}{unit}** — {progress}"
+        f"**{percentage}%**",
+        bar,
+        f"{format_number(total)} / {format_number(requested)}{unit}",
+        "",
+        "**Contributions:**",
     ]
 
-    for user_id, amount in list(contributions.items())[:12]:
-        lines.append(f"<@{user_id}> — {format_number(amount)}{unit}")
-
-    remaining = len(contributions) - 12
-    if remaining > 0:
-        lines.append(f"*...and {remaining} more player(s)*")
+    if contributions:
+        for user_id, amount in list(contributions.items())[:12]:
+            lines.append(
+                f"<@{user_id}> — {format_number(amount)}"
+                f"{'/h' if kind == 'crops' else ''}"
+            )
+    else:
+        lines.append("*No contributions yet*")
 
     return "\n".join(lines)
 
