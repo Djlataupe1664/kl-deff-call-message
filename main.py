@@ -623,10 +623,16 @@ async def deff(
         },
     }
 
-    await interaction.response.send_message(
-        embed=build_embed(call),
-        view=ContributionView(),
+await interaction.response.send_message(
+    content="@here",
+    embed=build_embed(call),
+    view=ContributionView(),
+    allowed_mentions=discord.AllowedMentions(
+        everyone=True,
+        users=False,
+        roles=False
     )
+)
 
     message = await interaction.original_response()
     call["message_id"] = message.id
