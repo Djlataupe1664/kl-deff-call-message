@@ -146,6 +146,7 @@ def progress_text(kind, call):
     return "\n".join(lines)
 
 
+
 def build_embed(call):
     embed = discord.Embed(
         title="🛡️ KL DEFENCE CALL",
@@ -153,16 +154,15 @@ def build_embed(call):
         color=discord.Color.red(),
     )
 
-village_url = (
-    "https://ts7.x1.international.travian.com/position_details.php"
-    f"?x={call['x']}&y={call['y']}"
-)
+    village_url = (
+        "https://ts7.x1.international.travian.com/position_details.php"
+        f"?x={call['x']}&y={call['y']}"
+    )
 
-embed.add_field(
-    name="🎯 TARGET VILLAGE",
-    value=f"[({call['x']} | {call['y']})]({village_url})",
-    inline=False,
-)
+    embed.add_field(
+        name="🎯 TARGET VILLAGE",
+        value=f"[({call['x']} | {call['y']})]({village_url})",
+        inline=False,
     )
 
     embed.add_field(
@@ -229,6 +229,7 @@ embed.add_field(
     )
 
     return embed
+
 
 
 # =========================================================
