@@ -634,6 +634,18 @@ await interaction.response.send_message(
     )
 )
 
+
+    await interaction.response.send_message(
+        content="@here",
+        embed=build_embed(call),
+        view=ContributionView(),
+        allowed_mentions=discord.AllowedMentions(
+            everyone=True,
+            users=False,
+            roles=False,
+        ),
+    )
+
     message = await interaction.original_response()
     call["message_id"] = message.id
 
@@ -642,6 +654,20 @@ await interaction.response.send_message(
         interaction.channel_id,
         message.id,
     )
+
+    try:
+        data = await asyncio.to_thread(load_storage)
+        data.setdefault("calls", {})[key] = call
+        await asyncio.to_thread(save_storage, data)
+    except Exception as error:
+        print(f"Could not save new DEF CALL: {error}")
+        await message.edit(
+            content=(
+                "@here\n⚠️ **WARNING: this call could not be saved to GitHub. "
+                "Contribution tracking may not work until storage is fixed.**"
+            ),
+        )
+
 
     try:
         data = await asyncio.to_thread(load_storage)
