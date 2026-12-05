@@ -167,15 +167,36 @@ async def deff(
     mur: app_commands.Range[int, 0, 20]
 ):
 
+    
     # Validate date and time
-    try:
-        arrival = datetime.strptime(
-            f"{date} {heure}",
-            "%d/%m/%Y %H:%M"
-        )
-    except ValueError:
+    date_clean = date.strip()
+    heure_clean = heure.strip().lower().replace("h", ":")
+
+    arrival = None
+
+    for date_format in (
+        "%d/%m/%Y",
+        "%d-%m-%Y",
+        "%d.%m.%Y",
+        "%Y-%m-%d"
+    ):
+        try:
+            parsed_date = datetime.strptime(date_clean, date_format)
+            parsed_time = datetime.strptime(heure_clean, "%H:%M")
+
+            arrival = datetime.combine(
+                parsed_date.date(),
+                parsed_time.time()
+            )
+            break
+        except ValueError:
+            continue
+
+    if arrival is None:
         await interaction.response.send_message(
-            "Invalid date or time. Use DD/MM/YYYY and HH:MM.",
+            "Invalid date or time. Examples: "
+            "05/12/2026, 5-12-2026 or 2026-12-05. "
+            "Time: 20:30 or 20h30.",
             ephemeral=True
         )
         return
