@@ -453,7 +453,11 @@ bot = KLDefCallBot(
 # DATE AND TIME VALIDATION
 # =========================================================
 
+
 def validate_date_time(date_value, time_value):
+    import re
+
+    # DATE FORMATS
     parsed_date = None
 
     date_formats = [
@@ -461,6 +465,8 @@ def validate_date_time(date_value, time_value):
         "%d-%m-%Y",
         "%d.%m.%Y",
         "%Y-%m-%d",
+        "%d/%m/%y",
+        "%d-%m-%y",
     ]
 
     for date_format in date_formats:
@@ -475,24 +481,43 @@ def validate_date_time(date_value, time_value):
 
     if parsed_date is None:
         raise ValueError(
-            "Invalid date. Use DD/MM/YYYY or YYYY-MM-DD."
+            "Invalid date. Use DD/MM/YYYY, DD-MM-YYYY or YYYY-MM-DD."
         )
 
-    clean_time = (
-        time_value.strip()
-        .lower()
-        .replace(" ", "")
-        .replace("h", ":")
-    )
+    # TIME FORMATS
+    clean_time = time_value.strip().lower()
 
-    try:
-        parsed_time = datetime.strptime(clean_time, "%H:%M")
-    except ValueError:
-        raise ValueError("Invalid time. Use HH:MM or HHhMM.")
+    # Remove spaces and normalize separators.
+    clean_time = clean_time.replace(" ", "")
+    clean_time = clean_time.replace("h", ":")
+    clean_time = clean_time.replace(".", ":")
+
+    # Accept 2030 as 20:30 and 8 as 08:00.
+    if re.fullmatch(r"\d{3,4}", clean_time):
+        clean_time = clean_time[:-2] + ":" + clean_time[-2:]
+
+    elif re.fullmatch(r"\d{1,2}", clean_time):
+        clean_time = clean_time + ":00"
+
+    # Accept 8:5 as 08:05.
+    match = re.fullmatch(r"(\d{1,2}):(\d{1,2})", clean_time)
+
+    if not match:
+        raise ValueError(
+            "Invalid time. Examples: 20:30, 20h30, 2030, 20, 8:00 or 08.30."
+        )
+
+    hours = int(match.group(1))
+    minutes = int(match.group(2))
+
+    if not (0 <= hours <= 23 and 0 <= minutes <= 59):
+        raise ValueError(
+            "Invalid time. Hours must be 0-23 and minutes 0-59."
+        )
 
     return (
         parsed_date.strftime("%d/%m/%Y"),
-        parsed_time.strftime("%H:%M"),
+        f"{hours:02d}:{minutes:02d}",
     )
 
 
