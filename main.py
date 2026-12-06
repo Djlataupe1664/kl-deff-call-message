@@ -278,40 +278,44 @@ class ContributionModal(discord.ui.Modal):
 
         self.add_item(self.amount)
 
+    
     async def on_submit(self, interaction: discord.Interaction):
-        raw_value = str(self.amount.value).strip()
-
-        # Accept numbers with spaces or commas as separators.
-        cleaned = raw_value.replace(" ", "").replace(",", "")
-
-        if not cleaned.isdigit():
-            await interaction.response.send_message(
-                "Please enter a valid positive number. Use 0 to remove your contribution.",
-                ephemeral=True,
-            )
-            return
-
-        amount = int(cleaned)
-
-        key = call_key(
-            interaction.guild_id,
-            interaction.channel_id,
-            self.message_id,
-        )
+        import traceback
 
         try:
+            # Acknowledge the interaction immediately.
+            await interaction.response.defer(ephemeral=True)
+
+            raw_value = str(self.amount.value).strip()
+            cleaned = raw_value.replace(" ", "").replace(",", "")
+
+            if not cleaned.isdigit():
+                await interaction.followup.send(
+                    "Please enter a valid positive number. Use 0 to remove your contribution.",
+                    ephemeral=True,
+                )
+                return
+
+            amount = int(cleaned)
+
+            key = call_key(
+                interaction.guild_id,
+                interaction.channel_id,
+                self.message_id,
+            )
+
             data = await asyncio.to_thread(load_storage)
             call = data.get("calls", {}).get(key)
 
             if not call:
-                await interaction.response.send_message(
+                await interaction.followup.send(
                     "This DEF CALL could not be found in storage. Please create a new call.",
                     ephemeral=True,
                 )
                 return
 
             if self.kind == "crops" and call["requested"]["crops"] == 0:
-                await interaction.response.send_message(
+                await interaction.followup.send(
                     "Crops are not required for this call.",
                     ephemeral=True,
                 )
@@ -344,18 +348,25 @@ class ContributionModal(discord.ui.Modal):
                     f"{'/h' if self.kind == 'crops' else ''}**."
                 )
 
-            await interaction.response.send_message(
+            await interaction.followup.send(
                 confirmation,
                 ephemeral=True,
             )
 
         except Exception as error:
-            print(f"Contribution error: {error}")
-            if not interaction.response.is_done():
-                await interaction.response.send_message(
+            print("========== CONTRIBUTION ERROR ==========")
+            print(repr(error))
+            traceback.print_exc()
+            print("=========================================")
+
+            try:
+                await interaction.followup.send(
                     "An error occurred while saving your contribution. Please try again.",
                     ephemeral=True,
                 )
+            except Exception:
+                pass
+
 
 
 # =========================================================
