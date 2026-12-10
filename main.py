@@ -664,7 +664,7 @@ async def deff(
         print(f"Could not save new DEF CALL: {error}")
         await message.edit(
             content=(
-                f"<@&{DEFENSE_ROLE_ID}>\n"
+                f"<@&{DEFENSE_ROLE_ID}>\\n"
                 "⚠️ **WARNING: this call could not be saved to GitHub. "
                 "Contribution tracking may not work until storage is fixed.**"
             ),
