@@ -18,7 +18,7 @@ from flask import Flask, jsonify
 
 DISCORD_TOKEN = os.getenv("DISCORD_TOKEN")
 GUILD_ID = int(os.getenv("GUILD_ID", "1291147657892331604"))
-
+DEFENSE_ROLE_ID = 1560444712916361227
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY")
 GITHUB_FILE_PATH = "data/def_calls.json"
