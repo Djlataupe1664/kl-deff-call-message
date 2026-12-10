@@ -636,7 +636,7 @@ async def deff(
     }
 
     await interaction.response.send_message(
-        content="@defense",
+        content="@DEFENSE",
         embed=build_embed(call),
         view=ContributionView(),
         allowed_mentions=discord.AllowedMentions(
