@@ -636,13 +636,13 @@ async def deff(
     }
 
     await interaction.response.send_message(
-        content="@DEFENSE",
+        content=f"<@&{DEFENSE_ROLE_ID}>",
         embed=build_embed(call),
         view=ContributionView(),
         allowed_mentions=discord.AllowedMentions(
-            everyone=True,
+            everyone=False,
             users=False,
-            roles=False,
+            roles=True,
         ),
     )
 
@@ -664,7 +664,7 @@ async def deff(
         print(f"Could not save new DEF CALL: {error}")
         await message.edit(
             content=(
-                "@here\n"
+                f"<@&{DEFENSE_ROLE_ID}>\n
                 "⚠️ **WARNING: this call could not be saved to GitHub. "
                 "Contribution tracking may not work until storage is fixed.**"
             ),
